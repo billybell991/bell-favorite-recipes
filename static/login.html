@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sign in · Bell Favorite Recipes</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{min-height:100vh;display:flex;align-items:center;justify-content:center;
+      font-family:'Segoe UI',system-ui,sans-serif;background:#faf7f4;color:#3b2f2f}
+    .card{background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.1);
+      padding:2.25rem 2rem;max-width:360px;width:calc(100% - 32px);text-align:center}
+    .emoji{font-size:2.75rem;margin-bottom:.5rem}
+    h1{font-size:1.45rem;margin-bottom:.4rem}
+    p{color:#6b5b5b;font-size:.95rem;line-height:1.5;margin-bottom:1.4rem}
+    #button{display:flex;justify-content:center;min-height:44px}
+    #status{color:#b3261e;font-size:.9rem;margin-top:1rem;min-height:1.2rem}
+    #status.info{color:#6b5b5b}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="emoji">&#127858;</div>
+    <h1>Bell Favorite Recipes</h1>
+    <p>Sign in with your Google account to see the recipes.</p>
+    <div id="button"></div>
+    <div id="status" role="status"></div>
+  </div>
+
+  <script>
+    var status = document.getElementById('status');
+    function show(msg, info) { status.textContent = msg; status.className = info ? 'info' : ''; }
+
+    var ERRORS = {
+      denied: 'This Google account does not have access to the recipes',
+      unverified: 'Your Google email address is not verified',
+      invalid: 'Google sign-in could not be verified. Please try again.',
+      config: 'Sign-in is not configured'
+    };
+    var params = new URLSearchParams(location.search);
+    var failure = params.get('error');
+    if (failure) show(ERRORS[failure] || 'Sign-in failed. Please try again.');
+
+    // Remember the page they were trying to open (for example a recipe link someone shared). Google's callback is
+    // a cross-site POST, so this cookie must be SameSite=None to come back with it.
+    var next = params.get('next');
+    if (next && next.charAt(0) === '/' && next.charAt(1) !== '/' && next.length < 512) {
+      document.cookie = 'login_next=' + encodeURIComponent(next) + '; Max-Age=600; Path=/; Secure; SameSite=None';
+    }
+
+    function api(path) {
+      return fetch(path).then(function (resp) {
+        if (!resp.ok) throw new Error('Request failed (' + resp.status + ')');
+        return resp.json();
+      });
+    }
+
+    function loadGoogle() {
+      return new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = function () { reject(new Error('Could not load Google sign-in. Check your connection and try again.')); };
+        document.head.appendChild(script);
+      });
+    }
+
+    api('/api/auth/config').then(function (cfg) {
+      if (!cfg.clientId) throw new Error('Sign-in has not been set up yet.');
+      return loadGoogle().then(function () {
+        // Redirect flow: Google posts the credential to login_uri and we answer with a redirect back to the site.
+        // Unlike the popup flow it also works in browsers that block popups.
+        google.accounts.id.initialize({
+          client_id: cfg.clientId,
+          ux_mode: 'redirect',
+          login_uri: location.origin + '/api/auth/google'
+        });
+        google.accounts.id.renderButton(document.getElementById('button'), {
+          type: 'standard', theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: 300
+        });
+      });
+    }).catch(function (err) { show(err.message); });
+  </script>
+</body>
+</html>

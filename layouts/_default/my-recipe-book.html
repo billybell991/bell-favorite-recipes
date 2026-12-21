@@ -7,6 +7,13 @@
       <p class="subtitle">Your personal collection — favorited Bell family recipes and your own AI-generated creations, all in one place.</p>
     </div>
 
+    <div class="rb-transfer" id="transfer-box" style="display:none;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:0 0 1.25rem;padding:.9rem 1.1rem;background:#fff;border:1px solid #e8d9cc;border-radius:12px;">
+      <strong>Moved from the old site?</strong>
+      <span id="transfer-status" style="flex:1 1 220px;color:#6b5b5b;">Bring your saved recipes, AI recipes and grocery list over from the old address.</span>
+      <button type="button" class="btn btn-ghost" id="transfer-btn">Bring my saved recipes</button>
+    </div>
+    <script src="{{ "js/transfer-import.js" | relURL }}"></script>
+
     <div class="recipe-book-tabs">
       <button class="recipe-book-tab active" data-tab="favorites">
         ❤️ Favorites

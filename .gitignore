@@ -16,3 +16,8 @@ Thumbs.db
 __pycache__/
 *.pyc
 .env
+
+# Node / Cloudflare
+node_modules/
+.wrangler/
+.dev.vars

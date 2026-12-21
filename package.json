@@ -1,15 +1,23 @@
 {
   "name": "bell-favorite-recipes",
-  "version": "1.0.0",
-  "description": "Bell Family Recipe Site",
-  "main": "server.js",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Bell Family Recipe Site (Hugo + Cloudflare Worker)",
+  "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "build": "hugo --minify --buildFuture",
+    "dev": "npm run build && wrangler dev --port 8788",
+    "test": "vitest run",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
-    "express": "^4.18.0"
+    "jose": "^6.3.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.2",
+    "wrangler": "^4.171.0"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.11.0"
   }
 }

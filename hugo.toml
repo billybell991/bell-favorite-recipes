@@ -1,4 +1,4 @@
-baseURL = 'https://bell-favorite-recipes.up.railway.app/'
+baseURL = 'https://recipes.billybell991-eb8.workers.dev/'
 languageCode = 'en-us'
 title = 'Bell Favorite Recipes'
 
