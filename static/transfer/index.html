@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Moving your saved recipes</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{min-height:100vh;display:flex;align-items:center;justify-content:center;
+      font-family:'Segoe UI',system-ui,sans-serif;background:#faf7f4;color:#3b2f2f}
+    .card{text-align:center;padding:2.5rem 2rem;max-width:460px;width:calc(100% - 32px);
+      background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.1)}
+    .emoji{font-size:2.5rem;margin-bottom:.75rem}
+    h1{font-size:1.4rem;margin-bottom:.75rem}
+    p{font-size:1rem;color:#6b5b5b;line-height:1.5}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="emoji">&#127858;</div>
+    <h1>Moving your saved recipes</h1>
+    <p id="msg">Working&hellip;</p>
+  </div>
+
+  <script>
+    // Sends this browser's saved recipes, recipe book and grocery list to the new site, and only to the new site.
+    (function () {
+      var NEW_ORIGIN = 'https://recipes.billybell991-eb8.workers.dev';
+      var KEYS = ['recipe_favorites', 'recipe_book_generated', 'grocery_list', 'grocery_checked'];
+      var msg = document.getElementById('msg');
+
+      if (!window.opener) {
+        msg.textContent = 'Open this from the new site instead: go to My Recipe Book there and tap "Bring my saved recipes".';
+        return;
+      }
+
+      var data = {};
+      KEYS.forEach(function (k) {
+        var v = localStorage.getItem(k);
+        if (v !== null) data[k] = v;
+      });
+
+      window.addEventListener('message', function (e) {
+        if (e.origin !== NEW_ORIGIN || !e.data || e.data.type !== 'bell-recipes-transfer-ok') return;
+        msg.textContent = 'Done! Your saved recipes are on the new site. You can close this window.';
+        setTimeout(function () { window.close(); }, 2500);
+      });
+
+      window.opener.postMessage({ type: 'bell-recipes-transfer', data: data }, NEW_ORIGIN);
+      msg.textContent = Object.keys(data).length
+        ? 'Sending your saved recipes to the new site\u2026'
+        : 'You have nothing saved on this browser, so there is nothing to move.';
+    })();
+  </script>
+</body>
+</html>
