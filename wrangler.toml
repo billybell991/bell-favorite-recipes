@@ -1,17 +1,9 @@
-name = "recipes"
-main = "worker/index.js"
+name = "bell-favorite-recipes"
 compatibility_date = "2025-06-01"
-workers_dev = true
+pages_build_output_dir = "public"
 
-# The built Hugo site (npm run build). Every request runs the Worker first: the whole site, not just the API,
-# is behind Google sign-in. Only /login and /api/auth/* are public.
-[assets]
-directory = "./public"
-binding = "ASSETS"
-not_found_handling = "404-page"
-run_worker_first = true
-
-# Non-secret settings. Secrets are set with `wrangler secret put <NAME>`:
+# Non-secret settings. Secrets are set with
+# `npx wrangler pages secret put <NAME> --project-name bell-favorite-recipes`:
 #   SESSION_SECRET (32+ random chars), GEMINI_API_KEY, and optionally ALLOWED_EMAILS
 #   (comma-separated; leave unset so any Google account may sign in, like Billy's Book Library).
 [vars]

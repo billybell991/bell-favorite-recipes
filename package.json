@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "build": "hugo --minify --buildFuture",
-    "dev": "npm run build && wrangler dev --port 8788",
+    "dev": "npm run build && wrangler pages dev public --port 8788",
     "test": "vitest run",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler pages deploy public --project-name bell-favorite-recipes --branch main"
   },
   "dependencies": {
     "jose": "^6.3.0"

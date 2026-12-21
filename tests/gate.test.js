@@ -1,7 +1,28 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clearNextCookie, readNext, safeNext } from './next.js';
-import { createSessionCookie } from './session.js';
-import worker, { isPublicPath } from './index.js';
+import { clearNextCookie, readNext, safeNext } from '../functions/_lib/next.js';
+import { createSessionCookie } from '../functions/_lib/session.js';
+import { isPublicPath } from '../functions/_lib/gate.js';
+import { onRequest as middleware } from '../functions/_middleware.js';
+import { onRequest as authRoute } from '../functions/api/auth/[[path]].js';
+import { onRequest as geminiRoute } from '../functions/api/gemini.js';
+import { onRequestGet as healthRoute } from '../functions/api/health.js';
+import { onRequestGet as meRoute } from '../functions/api/me.js';
+
+// Dispatch the way Cloudflare Pages does: the middleware first, then the matching function or the static file.
+const worker = {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    const context = { request, env, data: {} };
+    context.next = async () => {
+      if (pathname.startsWith('/api/auth/')) return authRoute(context);
+      if (pathname === '/api/gemini') return geminiRoute(context);
+      if (pathname === '/api/me') return meRoute(context);
+      if (pathname === '/api/health') return healthRoute(context);
+      return env.ASSETS.fetch(request);
+    };
+    return middleware(context);
+  },
+};
 
 describe('safeNext()', () => {
   it('keeps plain site paths, including query strings', () => {
