@@ -2,7 +2,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { parseEmails, sameOrigin } from './auth.js';
 import { json } from './http.js';
 import { clearNextCookie, readNext } from './next.js';
-import { clearSessionCookie, createSessionCookie } from './session.js';
+import { clearSessionCookies, createSessionCookie } from './session.js';
 
 const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 
@@ -35,7 +35,8 @@ async function startSession(credential, request, env) {
   }
 
   try {
-    return { email, cookie: await createSessionCookie(env, email, new URL(request.url).protocol === 'https:') };
+    const { protocol, hostname } = new URL(request.url);
+    return { email, cookie: await createSessionCookie(env, email, protocol === 'https:', hostname) };
   } catch (err) {
     console.error(err);
     return { code: 'config', message: 'Sign-in is not configured', status: 503 };
@@ -100,7 +101,10 @@ export async function handleAuth(request, env, pathname) {
   if (pathname === '/api/auth/google' && request.method === 'POST') return google(request, env);
   if (pathname === '/api/auth/logout' && request.method === 'POST') {
     if (!sameOrigin(request)) return json({ error: 'Cross-site request blocked' }, 403);
-    return json({ ok: true }, 200, { 'Set-Cookie': clearSessionCookie(new URL(request.url).protocol === 'https:') });
+    const { protocol, hostname } = new URL(request.url);
+    const headers = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    for (const cookie of clearSessionCookies(protocol === 'https:', hostname)) headers.append('Set-Cookie', cookie);
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
   }
   return json({ error: 'Not found' }, 404);
 }
