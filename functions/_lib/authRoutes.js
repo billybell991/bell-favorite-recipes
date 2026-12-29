@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { approvalEnabled, requestAccess, statusOf } from './approval.js';
 import { parseEmails, sameOrigin } from './auth.js';
 import { json } from './http.js';
 import { clearNextCookie, readNext } from './next.js';
@@ -32,6 +33,15 @@ async function startSession(credential, request, env) {
   const allowed = parseEmails(env.ALLOWED_EMAILS);
   if (allowed.length && !allowed.includes(email)) {
     return { code: 'denied', message: 'This account does not have access to the recipes', status: 403 };
+  }
+
+  if (approvalEnabled(env)) {
+    const status = await statusOf(env, email);
+    if (status === 'denied') return { code: 'denied', message: 'This account does not have access here', status: 403 };
+    if (status !== 'approved') {
+      await requestAccess(env, email);
+      return { code: 'pending', message: 'Your request was sent. You will have access once it is approved', status: 403 };
+    }
   }
 
   try {

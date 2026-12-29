@@ -1,3 +1,4 @@
+import { approvalEnabled, statusOf } from './approval.js';
 import { readSession } from './session.js';
 
 export const parseEmails = (s) =>
@@ -19,7 +20,10 @@ export async function authenticate(request, env) {
   if (!email) return null;
 
   const allowed = parseEmails(env.ALLOWED_EMAILS);
-  return allowed.length === 0 || allowed.includes(email) ? email : null;
+  if (allowed.length && !allowed.includes(email)) return null;
+  // Checked on every request so removing someone takes effect at once, not when their cookie expires
+  if (approvalEnabled(env) && (await statusOf(env, email)) !== 'approved') return null;
+  return email;
 }
 
 /** Blocks cross-site writes: browsers send Origin on POST/PUT/DELETE. */
