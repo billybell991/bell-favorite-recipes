@@ -2,6 +2,11 @@ name = "bell-favorite-recipes"
 compatibility_date = "2025-06-01"
 pages_build_output_dir = "public"
 
+# Approved/pending accounts shared by every family site (managed at bellfamilystuff.ca/admin.html)
+[[kv_namespaces]]
+binding = "ACCESS"
+id = "8fbb3b28a7054d598874a0232631a12e"
+
 # Non-secret settings. Secrets are set with
 # `npx wrangler pages secret put <NAME> --project-name bell-favorite-recipes`:
 #   SESSION_SECRET (32+ random chars), GEMINI_API_KEY, and optionally ALLOWED_EMAILS

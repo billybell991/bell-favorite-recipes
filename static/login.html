@@ -34,6 +34,7 @@
     function show(msg, info) { status.textContent = msg; status.className = info ? 'info' : ''; }
 
     var ERRORS = {
+      pending: 'Your request was sent. You will have access once it is approved.',
       denied: 'This Google account does not have access to the recipes',
       unverified: 'Your Google email address is not verified',
       invalid: 'Google sign-in could not be verified. Please try again.',
