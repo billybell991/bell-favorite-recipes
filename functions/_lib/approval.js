@@ -20,3 +20,17 @@ export async function requestAccess(env, email) {
     await env.ACCESS.put(PREFIX + email, JSON.stringify({ status: 'pending', at: new Date().toISOString() }));
   }
 }
+
+/** Asks the hub to email the admin about a new pending account. Best-effort: sign-in must never fail because of it. */
+export async function notifyHub(env, email, site) {
+  if (!env.APPROVAL_SECRET) return;
+  try {
+    await fetch('https://bellfamilystuff.ca/api/auth/notify', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.APPROVAL_SECRET}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, site }),
+    });
+  } catch (err) {
+    console.error('notifyHub failed', err);
+  }
+}

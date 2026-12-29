@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { approvalEnabled, requestAccess, statusOf } from './approval.js';
+import { approvalEnabled, notifyHub, requestAccess, statusOf } from './approval.js';
 import { parseEmails, sameOrigin } from './auth.js';
 import { json } from './http.js';
 import { clearNextCookie, readNext } from './next.js';
@@ -40,6 +40,7 @@ async function startSession(credential, request, env) {
     if (status === 'denied') return { code: 'denied', message: 'This account does not have access here', status: 403 };
     if (status !== 'approved') {
       await requestAccess(env, email);
+      await notifyHub(env, email, 'Bell Favorite Recipes');
       return { code: 'pending', message: 'Your request was sent. You will have access once it is approved', status: 403 };
     }
   }
